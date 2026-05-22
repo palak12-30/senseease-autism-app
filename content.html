@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SenseEase — Content Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f0f4ff;
+      --primary: #6c63ff;
+      --primary-light: #a89cff;
+      --secondary: #ff7eb3;
+      --accent: #43d9ad;
+      --yellow: #ffd166;
+      --text: #2d2d3a;
+      --muted: #7b7b9a;
+      --shadow: 0 8px 32px rgba(108,99,255,0.10);
+      --radius: 20px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Quicksand',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:20px 24px;
+      background:rgba(255,255,255,0.85); backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(108,99,255,0.08);
+      position:sticky; top:0; z-index:100;
+    }
+    .logo { font-family:'Nunito',sans-serif; font-size:1.5rem; font-weight:900; color:var(--primary); text-decoration:none; }
+    .logo span { color:var(--secondary); }
+    .back-btn { text-decoration:none; color:var(--muted); font-weight:600; font-size:0.9rem; transition:color 0.2s; }
+    .back-btn:hover { color:var(--primary); }
+
+    .container { max-width:1100px; margin:0 auto; padding:28px 16px; }
+
+    .page-header { margin-bottom:24px; }
+    .page-header h1 { font-family:'Nunito',sans-serif; font-size:1.6rem; font-weight:900; color:var(--text); }
+    .page-header p { color:var(--muted); margin-top:6px; font-size:0.88rem; }
+
+    .filter-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+    .tab {
+      padding:7px 16px; border-radius:50px;
+      border:2px solid rgba(108,99,255,0.15);
+      background:white; font-family:'Quicksand',sans-serif;
+      font-size:0.8rem; font-weight:700; color:var(--muted);
+      cursor:pointer; transition:all 0.2s;
+    }
+    .tab.active { background:var(--primary); color:white; border-color:var(--primary); }
+
+    .section-title {
+      font-family:'Nunito',sans-serif; font-size:1.1rem; font-weight:800;
+      color:var(--text); margin-bottom:16px; display:flex; align-items:center; gap:8px;
+    }
+
+    /* VIDEO CARDS */
+    .content-grid { display:flex; flex-direction:column; gap:14px; margin-bottom:36px; }
+
+    .content-card {
+      background:white; border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow); cursor:pointer;
+      display:flex; align-items:center; gap:0;
+      transition:transform 0.2s;
+    }
+    .content-card:active { transform:scale(0.98); }
+
+    .card-thumb {
+      width:110px; height:80px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:2rem; position:relative;
+    }
+    .play-badge {
+      position:absolute; bottom:6px; right:6px;
+      background:var(--primary); color:white;
+      border-radius:50%; width:24px; height:24px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.6rem;
+    }
+    .card-body { padding:14px 16px; flex:1; }
+    .card-tag {
+      display:inline-block; padding:2px 8px; border-radius:50px;
+      font-size:0.68rem; font-weight:700; margin-bottom:6px;
+    }
+    .tag-video { background:rgba(108,99,255,0.1); color:var(--primary); }
+    .tag-sound { background:rgba(67,217,173,0.1); color:#2bb89a; }
+    .tag-breath { background:rgba(255,126,179,0.1); color:var(--secondary); }
+    .tag-activity { background:rgba(255,209,102,0.2); color:#d4900a; }
+    .card-title { font-family:'Nunito',sans-serif; font-weight:800; font-size:0.9rem; margin-bottom:3px; }
+    .card-desc { font-size:0.75rem; color:var(--muted); line-height:1.4; }
+
+    /* SOUND CARDS */
+    .sound-card {
+      background:white; border-radius:16px; padding:16px 18px;
+      box-shadow:var(--shadow); display:flex; align-items:center; gap:14px;
+      margin-bottom:12px;
+    }
+    .sound-icon {
+      width:46px; height:46px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem; flex-shrink:0;
+    }
+    .sound-info { flex:1; }
+    .sound-info h4 { font-family:'Nunito',sans-serif; font-weight:800; font-size:0.88rem; }
+    .sound-info p { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+    .play-sound-btn {
+      width:36px; height:36px; border-radius:50%;
+      background:var(--primary); color:white; border:none;
+      cursor:pointer; font-size:0.85rem; transition:all 0.2s;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .play-sound-btn.playing { background:var(--secondary); }
+
+    /* BREATHING */
+    .breathing-card {
+      background:white; border-radius:var(--radius); padding:28px 20px;
+      box-shadow:var(--shadow); text-align:center; margin-bottom:36px;
+    }
+    .breath-circle {
+      width:130px; height:130px; border-radius:50%;
+      background:linear-gradient(135deg, var(--primary), var(--primary-light));
+      margin:20px auto; display:flex; align-items:center; justify-content:center;
+      color:white; font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:800;
+      box-shadow:0 8px 32px rgba(108,99,255,0.3);
+      transition:transform 4s ease-in-out;
+    }
+    .breath-circle.expand { transform:scale(1.4); }
+    .breath-circle.contract { transform:scale(1); }
+    .breath-instruction { font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:6px; }
+    .breath-timer { font-size:1.8rem; font-family:'Nunito',sans-serif; font-weight:900; color:var(--text); }
+    .breath-controls { display:flex; gap:12px; justify-content:center; margin-top:16px; }
+    .breath-btn {
+      padding:10px 28px; border-radius:50px; border:none;
+      font-family:'Quicksand',sans-serif; font-size:0.9rem; font-weight:700;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .start-btn { background:var(--primary); color:white; box-shadow:0 4px 16px rgba(108,99,255,0.3); }
+    .stop-btn { background:var(--bg); color:var(--muted); }
+
+    /* ACTIVITIES */
+    .activities-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:36px; }
+    .activity-card {
+      background:white; border-radius:16px; padding:18px 14px;
+      box-shadow:var(--shadow); text-align:center;
+    }
+    .activity-icon { font-size:2rem; margin-bottom:8px; }
+    .activity-card h4 { font-family:'Nunito',sans-serif; font-weight:800; font-size:0.85rem; margin-bottom:4px; }
+    .activity-card p { font-size:0.72rem; color:var(--muted); line-height:1.4; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">Sense<span>Ease</span></a>
+  <a href="index.html" class="back-btn">← Home</a>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>🎵 Content Library</h1>
+    <p>Calming videos, sounds, and exercises — all in one safe place</p>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="tab active" onclick="filterContent('all', this)">✨ All</button>
+    <button class="tab" onclick="filterContent('video', this)">🎬 Videos</button>
+    <button class="tab" onclick="filterContent('sound', this)">🎵 Sounds</button>
+    <button class="tab" onclick="filterContent('breathe', this)">🌬️ Breathing</button>
+    <button class="tab" onclick="filterContent('activity', this)">🧩 Activities</button>
+  </div>
+
+  <!-- VIDEOS — opens YouTube app directly -->
+  <div id="section-video" class="content-section">
+    <div class="section-title">🎬 Calming Videos</div>
+    <div class="content-grid">
+
+      <div class="content-card" onclick="openYouTube('https://www.youtube.com/watch?v=1ZYbU82GVz4')">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#c9d6ff,#e2e2e2)">
+          🌊<div class="play-badge">▶</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-video">🎬 YouTube</span>
+          <div class="card-title">Ocean Waves & Soft Sky</div>
+          <div class="card-desc">Gentle ocean scenery — tap to open in YouTube</div>
+        </div>
+      </div>
+
+      <div class="content-card" onclick="openYouTube('https://www.youtube.com/watch?v=lFcSrYw-ARY')">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#d4f5e9,#e8f5e9)">
+          🌿<div class="play-badge">▶</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-video">🎬 YouTube</span>
+          <div class="card-title">Forest Rain Walk</div>
+          <div class="card-desc">Peaceful forest with gentle rainfall — tap to open in YouTube</div>
+        </div>
+      </div>
+
+      <div class="content-card" onclick="openYouTube('https://www.youtube.com/watch?v=inpok4MKVLM')">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#ffecd2,#fcb69f)">
+          🌅<div class="play-badge">▶</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-video">🎬 YouTube</span>
+          <div class="card-title">Sunset Meditation</div>
+          <div class="card-desc">Beautiful sunset with calm breathing — tap to open in YouTube</div>
+        </div>
+      </div>
+
+      <div class="content-card" onclick="openYouTube('https://www.youtube.com/watch?v=2OEL4P1Rz04')">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">
+          ☁️<div class="play-badge">▶</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-video">🎬 YouTube</span>
+          <div class="card-title">Floating Clouds & Sky</div>
+          <div class="card-desc">Slow-moving clouds with ambient music — tap to open in YouTube</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BREATHING -->
+  <div id="section-breathe" class="content-section">
+    <div class="section-title">🌬️ Breathing Exercise</div>
+    <div class="breathing-card">
+      <p style="color:var(--muted);font-size:0.85rem;">Box Breathing — reduces anxiety and sensory overload</p>
+      <div class="breath-circle" id="breathCircle">Press Start</div>
+      <div class="breath-instruction" id="breathInstruction">Ready to begin?</div>
+      <div class="breath-timer" id="breathTimer">—</div>
+      <div class="breath-controls">
+        <button class="breath-btn start-btn" onclick="startBreathing()">▶ Start</button>
+        <button class="breath-btn stop-btn" onclick="stopBreathing()">■ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUNDS -->
+  <div id="section-sound" class="content-section">
+    <div class="section-title">🎵 Calming Sounds</div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(108,99,255,0.1)">🌧️</div>
+      <div class="sound-info"><h4>Gentle Rain</h4><p>Soft rainfall, no thunder</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'rain')">▶</button>
+    </div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(67,217,173,0.1)">🌊</div>
+      <div class="sound-info"><h4>Ocean Waves</h4><p>Calm beach waves</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'ocean')">▶</button>
+    </div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(255,209,102,0.2)">🌿</div>
+      <div class="sound-info"><h4>Forest Birds</h4><p>Morning birdsong in nature</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'forest')">▶</button>
+    </div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(255,126,179,0.1)">🔥</div>
+      <div class="sound-info"><h4>Fireplace</h4><p>Crackling cozy fire</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'fire')">▶</button>
+    </div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(108,99,255,0.08)">📻</div>
+      <div class="sound-info"><h4>White Noise</h4><p>Steady background static</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'white')">▶</button>
+    </div>
+    <div class="sound-card">
+      <div class="sound-icon" style="background:rgba(67,217,173,0.12)">🎵</div>
+      <div class="sound-info"><h4>Soft Piano</h4><p>Gentle instrumental music</p></div>
+      <button class="play-sound-btn" onclick="toggleSound(this,'piano')">▶</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);text-align:center;margin-bottom:36px;margin-top:8px">
+      💡 Use headphones for the best experience
+    </p>
+  </div>
+
+  <!-- ACTIVITIES -->
+  <div id="section-activity" class="content-section">
+    <div class="section-title">🧩 Calming Activities</div>
+    <div class="activities-grid">
+      <div class="activity-card">
+        <div class="activity-icon">✍️</div>
+        <h4>Feelings Journal</h4>
+        <p>Write down how you feel — even 3 sentences help</p>
+      </div>
+      <div class="activity-card">
+        <div class="activity-icon">🎨</div>
+        <h4>Color & Draw</h4>
+        <p>Free drawing — a mindful sensory activity</p>
+      </div>
+      <div class="activity-card">
+        <div class="activity-icon">🧘</div>
+        <h4>5-4-3-2-1 Grounding</h4>
+        <p>Name 5 things you see, 4 you hear, 3 you touch</p>
+      </div>
+      <div class="activity-card">
+        <div class="activity-icon">🚶</div>
+        <h4>Sensory Walk</h4>
+        <p>A short walk focusing on one sense at a time</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+    function filterContent(type, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.content-section').forEach(s => {
+        s.style.display = type === 'all' || s.id === 'section-' + type ? 'block' : 'none';
+      });
+    }
+
+    // Opens YouTube app on Android directly
+    function openYouTube(url) {
+      window.open(url, '_blank');
+    }
+
+    // Sound player using local files
+    let activeAudio = null;
+    let activeSoundName = null;
+
+    const soundFiles = {
+      'rain':   'sounds/rain.wav',
+      'ocean':  'sounds/ocean.wav',
+      'forest': 'sounds/forest.wav',
+      'fire':   'sounds/fire.wav',
+      'white':  'sounds/white.wav',
+      'piano':  'sounds/piano.mp3'
+    };
+
+    function toggleSound(btn, sound) {
+      // If same sound is playing — stop it
+      if (activeSoundName === sound) {
+        activeAudio.pause();
+        activeAudio = null;
+        activeSoundName = null;
+        btn.textContent = '▶';
+        btn.classList.remove('playing');
+        return;
+      }
+
+      // Stop any currently playing sound
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio = null;
+        document.querySelectorAll('.play-sound-btn').forEach(b => {
+          b.textContent = '▶';
+          b.classList.remove('playing');
+        });
+      }
+
+      // Play new sound
+      activeAudio = new Audio(soundFiles[sound]);
+      activeAudio.loop = true;
+      activeAudio.play().catch(e => {
+        alert('Could not play sound. Make sure the file exists in assets/sounds/ folder.');
+      });
+      activeSoundName = sound;
+      btn.textContent = '■';
+      btn.classList.add('playing');
+    }
+
+    // Breathing exercise
+    let breathInterval = null;
+    const breathPhases = [
+      { label: 'Breathe In', duration: 4, expand: true },
+      { label: 'Hold', duration: 4, expand: true },
+      { label: 'Breathe Out', duration: 4, expand: false },
+      { label: 'Hold', duration: 4, expand: false }
+    ];
+    let phaseIdx = 0, countdown = 0;
+
+    function startBreathing() {
+      stopBreathing();
+      phaseIdx = 0; countdown = breathPhases[0].duration;
+      updateBreath();
+      breathInterval = setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+          phaseIdx = (phaseIdx + 1) % breathPhases.length;
+          countdown = breathPhases[phaseIdx].duration;
+        }
+        updateBreath();
+      }, 1000);
+    }
+
+    function updateBreath() {
+      const phase = breathPhases[phaseIdx];
+      const circle = document.getElementById('breathCircle');
+      document.getElementById('breathInstruction').textContent = phase.label;
+      document.getElementById('breathTimer').textContent = countdown + 's';
+      circle.textContent = phase.label;
+      circle.className = 'breath-circle ' + (phase.expand ? 'expand' : 'contract');
+    }
+
+    function stopBreathing() {
+      if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+      document.getElementById('breathCircle').className = 'breath-circle';
+      document.getElementById('breathCircle').textContent = 'Press Start';
+      document.getElementById('breathInstruction').textContent = 'Ready to begin?';
+      document.getElementById('breathTimer').textContent = '—';
+    }
+  </script>
+</body>
+</html>

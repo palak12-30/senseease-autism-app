@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SenseEase — Sensory Questionnaire</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f0f4ff;
+      --card: #ffffff;
+      --primary: #6c63ff;
+      --primary-light: #a89cff;
+      --secondary: #ff7eb3;
+      --accent: #43d9ad;
+      --yellow: #ffd166;
+      --text: #2d2d3a;
+      --muted: #7b7b9a;
+      --radius: 20px;
+      --shadow: 0 8px 32px rgba(108,99,255,0.10);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(108,99,255,0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family:'Nunito',sans-serif; font-size:1.5rem; font-weight:900; color:var(--primary); text-decoration:none; }
+    .logo span { color: var(--secondary); }
+    .back-btn {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none; color: var(--muted);
+      font-weight: 600; font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--primary); }
+
+    .container { max-width: 700px; margin: 0 auto; padding: 48px 24px; }
+
+    /* Progress bar */
+    .progress-wrap { margin-bottom: 40px; }
+    .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .progress-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .progress-count { font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+    .progress-bar-bg {
+      height: 8px; background: rgba(108,99,255,0.12); border-radius: 50px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 50px; transition: width 0.4s ease;
+    }
+
+    /* Question card */
+    .question-card {
+      background: white; border-radius: 24px;
+      padding: 36px; box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .q-category {
+      display: inline-block;
+      padding: 4px 12px; border-radius: 50px;
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      margin-bottom: 14px;
+    }
+    .cat-sound { background: rgba(108,99,255,0.1); color: var(--primary); }
+    .cat-visual { background: rgba(255,126,179,0.1); color: var(--secondary); }
+    .cat-touch { background: rgba(67,217,173,0.1); color: #2bb89a; }
+    .cat-env { background: rgba(255,209,102,0.2); color: #d4900a; }
+
+    .question-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.25rem; font-weight: 800;
+      line-height: 1.4; margin-bottom: 28px;
+      color: var(--text);
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; border-radius: 14px;
+      border: 2px solid rgba(108,99,255,0.12);
+      background: var(--bg); cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.95rem; font-weight: 600;
+      color: var(--text); text-align: left;
+      transition: all 0.2s;
+    }
+    .option-btn:hover { border-color: var(--primary-light); background: rgba(108,99,255,0.05); }
+    .option-btn.selected { border-color: var(--primary); background: rgba(108,99,255,0.08); color: var(--primary); }
+    .option-btn .opt-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .option-score { margin-left: auto; font-size: 0.75rem; color: var(--muted); }
+
+    /* Navigation buttons */
+    .nav-buttons { display: flex; justify-content: space-between; gap: 16px; }
+    .btn {
+      padding: 14px 32px; border-radius: 50px;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; border: none;
+      font-family: 'Quicksand', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-prev { background: white; color: var(--muted); border: 2px solid rgba(108,99,255,0.15); }
+    .btn-prev:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-next { background: var(--primary); color: white; box-shadow: 0 4px 16px rgba(108,99,255,0.3); }
+    .btn-next:hover { background: #5548e0; transform: translateY(-1px); }
+    .btn-next:disabled { background: #c5c5d9; box-shadow: none; cursor: not-allowed; transform: none; }
+
+    /* RESULT */
+    #result-section { display: none; animation: slideIn 0.4s ease-out; }
+    .result-header { text-align: center; margin-bottom: 36px; }
+    .result-emoji { font-size: 4rem; margin-bottom: 12px; }
+    .result-header h2 {
+      font-family: 'Nunito', sans-serif;
+      font-size: 2rem; font-weight: 900; color: var(--text);
+    }
+    .result-header p { color: var(--muted); margin-top: 8px; font-size: 1rem; }
+
+    .result-card {
+      background: white; border-radius: 24px;
+      padding: 32px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .result-card h3 {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem; font-weight: 800; margin-bottom: 20px; color: var(--text);
+    }
+    .score-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .score-label { width: 100px; font-size: 0.85rem; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .score-bar-bg { flex: 1; height: 10px; background: var(--bg); border-radius: 50px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 50px; transition: width 1s ease; }
+    .score-val { font-size: 0.82rem; font-weight: 700; color: var(--primary); width: 36px; text-align: right; }
+
+    .profile-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .profile-badge {
+      padding: 8px 18px; border-radius: 50px;
+      font-size: 0.85rem; font-weight: 700;
+    }
+
+    .result-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+    .btn-action {
+      flex: 1; min-width: 180px;
+      padding: 16px; border-radius: 16px;
+      text-decoration: none; text-align: center;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .btn-content { background: var(--primary); color: white; box-shadow: 0 4px 16px rgba(108,99,255,0.3); }
+    .btn-content:hover { transform: translateY(-2px); }
+    .btn-chat { background: white; color: var(--primary); border: 2px solid rgba(108,99,255,0.2); }
+    .btn-chat:hover { border-color: var(--primary); transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Sense<span>Ease</span></a>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- QUESTIONNAIRE -->
+    <div id="quiz-section">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label">Your Sensory Profile</span>
+          <span class="progress-count" id="progress-count">1 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-bar" style="width:12.5%"></div>
+        </div>
+      </div>
+
+      <div class="question-card" id="question-card">
+        <!-- Filled by JS -->
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-prev" id="btn-prev" onclick="prevQ()" style="visibility:hidden">← Back</button>
+        <button class="btn btn-next" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-section">
+      <div class="result-header">
+        <div class="result-emoji" id="result-emoji">🧩</div>
+        <h2 id="result-title">Your Sensory Profile</h2>
+        <p id="result-subtitle">Here's what we found about your sensory preferences</p>
+      </div>
+
+      <div class="result-card">
+        <h3>📊 Your Sensory Scores</h3>
+        <div class="score-row">
+          <span class="score-label">🔊 Sound</span>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="bar-sound" style="width:0%; background: #6c63ff;"></div></div>
+          <span class="score-val" id="val-sound">0%</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">👁️ Visual</span>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="bar-visual" style="width:0%; background: #ff7eb3;"></div></div>
+          <span class="score-val" id="val-visual">0%</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">🤲 Touch</span>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="bar-touch" style="width:0%; background: #43d9ad;"></div></div>
+          <span class="score-val" id="val-touch">0%</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">🌿 Environment</span>
+          <div class="score-bar-bg"><div class="score-bar-fill" id="bar-env" style="width:0%; background: #ffd166;"></div></div>
+          <span class="score-val" id="val-env">0%</span>
+        </div>
+        <div class="profile-badges" id="profile-badges"></div>
+      </div>
+
+      <div class="result-card">
+        <h3>💡 Your Personalized Recommendations</h3>
+        <div id="recommendations"></div>
+      </div>
+
+      <div class="result-actions">
+        <a href="content.html" class="btn-action btn-content" id="content-link">🎵 Go to My Content →</a>
+        <a href="chatbot.html" class="btn-action btn-chat">🤖 Open Support Chat</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: 'sound', catLabel: '🔊 Sound Sensitivity', catClass: 'cat-sound',
+        text: 'How do you feel about loud or unexpected noises?',
+        options: [
+          { icon: '😌', label: 'They don\'t bother me at all', score: 1 },
+          { icon: '😐', label: 'They sometimes bother me', score: 2 },
+          { icon: '😟', label: 'They often bother me', score: 3 },
+          { icon: '😰', label: 'They are very overwhelming for me', score: 4 },
+        ]
+      },
+      {
+        category: 'sound', catLabel: '🔊 Sound Sensitivity', catClass: 'cat-sound',
+        text: 'What kind of sounds help you feel calm?',
+        options: [
+          { icon: '🎵', label: 'Soft music or instruments', score: 3 },
+          { icon: '🌧️', label: 'Nature sounds like rain or ocean', score: 4 },
+          { icon: '🔇', label: 'Complete silence', score: 4 },
+          { icon: '📺', label: 'Background TV or people talking', score: 1 },
+        ]
+      },
+      {
+        category: 'visual', catLabel: '👁️ Visual Sensitivity', catClass: 'cat-visual',
+        text: 'How do you feel about bright lights or busy visual environments?',
+        options: [
+          { icon: '😎', label: 'I enjoy bright and busy places', score: 1 },
+          { icon: '😐', label: 'It depends on my mood', score: 2 },
+          { icon: '😟', label: 'I prefer dimmer, quieter spaces', score: 3 },
+          { icon: '🙈', label: 'Bright lights cause me distress', score: 4 },
+        ]
+      },
+      {
+        category: 'visual', catLabel: '👁️ Visual Sensitivity', catClass: 'cat-visual',
+        text: 'What kind of visuals help you feel relaxed?',
+        options: [
+          { icon: '🌊', label: 'Gentle moving patterns (water, clouds)', score: 4 },
+          { icon: '🎨', label: 'Soft, pastel colors', score: 3 },
+          { icon: '🌑', label: 'Dark or plain backgrounds', score: 3 },
+          { icon: '🌈', label: 'Bright, colorful visuals', score: 1 },
+        ]
+      },
+      {
+        category: 'touch', catLabel: '🤲 Touch Sensitivity', catClass: 'cat-touch',
+        text: 'How do you feel about certain textures or physical sensations?',
+        options: [
+          { icon: '😌', label: 'Textures don\'t bother me much', score: 1 },
+          { icon: '😐', label: 'Some textures are uncomfortable', score: 2 },
+          { icon: '😟', label: 'Many textures bother me', score: 3 },
+          { icon: '😰', label: 'I am very sensitive to touch', score: 4 },
+        ]
+      },
+      {
+        category: 'touch', catLabel: '🤲 Touch Sensitivity', catClass: 'cat-touch',
+        text: 'What kind of sensory activities do you enjoy?',
+        options: [
+          { icon: '🫧', label: 'Bubble wrap or soft fidget toys', score: 4 },
+          { icon: '🛁', label: 'Warm baths or cozy blankets', score: 3 },
+          { icon: '🏃', label: 'Physical movement and exercise', score: 2 },
+          { icon: '✋', label: 'I prefer not to be touched', score: 4 },
+        ]
+      },
+      {
+        category: 'env', catLabel: '🌿 Environment', catClass: 'cat-env',
+        text: 'What kind of environment makes you feel most comfortable?',
+        options: [
+          { icon: '🏠', label: 'Quiet room at home', score: 4 },
+          { icon: '🌳', label: 'Outdoors in nature', score: 3 },
+          { icon: '☕', label: 'Cozy café with gentle background noise', score: 2 },
+          { icon: '🏙️', label: 'Busy, social environments', score: 1 },
+        ]
+      },
+      {
+        category: 'env', catLabel: '🌿 Environment', catClass: 'cat-env',
+        text: 'When you feel overwhelmed, what helps you the most?',
+        options: [
+          { icon: '🎧', label: 'Listening to calming music or sounds', score: 4 },
+          { icon: '🧘', label: 'Breathing exercises or meditation', score: 3 },
+          { icon: '🎮', label: 'Playing a game or watching a video', score: 2 },
+          { icon: '🗣️', label: 'Talking to someone I trust', score: 1 },
+        ]
+      }
+    ];
+
+    let current = 0;
+    let answers = {};
+    let scores = { sound: 0, visual: 0, touch: 0, env: 0 };
+
+    function renderQuestion() {
+      const q = questions[current];
+      const card = document.getElementById('question-card');
+      card.innerHTML = `
+        <div class="q-category ${q.catClass}">${q.catLabel}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <button class="option-btn ${answers[current] === i ? 'selected' : ''}"
+              onclick="selectOption(${i})">
+              <span class="opt-icon">${opt.icon}</span>
+              ${opt.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('progress-count').textContent = `${current + 1} / ${questions.length}`;
+      document.getElementById('progress-bar').style.width = `${((current + 1) / questions.length) * 100}%`;
+      document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+      document.getElementById('btn-next').textContent = current === questions.length - 1 ? 'See My Profile ✨' : 'Next →';
+      document.getElementById('btn-next').disabled = answers[current] === undefined;
+    }
+
+    function selectOption(i) {
+      answers[current] = i;
+      document.getElementById('btn-next').disabled = false;
+      renderQuestion();
+    }
+
+    function nextQ() {
+      if (current < questions.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function prevQ() {
+      if (current > 0) { current--; renderQuestion(); }
+    }
+
+    function showResult() {
+      // Calculate scores
+      scores = { sound: 0, visual: 0, touch: 0, env: 0 };
+      questions.forEach((q, i) => {
+        if (answers[i] !== undefined) {
+          scores[q.category] += q.options[answers[i]].score;
+        }
+      });
+
+      // Normalize to %
+      const maxPerCat = 8; // 2 questions × max score 4
+      const pct = {
+        sound: Math.round((scores.sound / maxPerCat) * 100),
+        visual: Math.round((scores.visual / maxPerCat) * 100),
+        touch: Math.round((scores.touch / maxPerCat) * 100),
+        env: Math.round((scores.env / maxPerCat) * 100),
+      };
+
+      // Save to localStorage
+      localStorage.setItem('sensoryProfile', JSON.stringify(pct));
+
+      // Show result
+      document.getElementById('quiz-section').style.display = 'none';
+      document.getElementById('result-section').style.display = 'block';
+
+      setTimeout(() => {
+        document.getElementById('bar-sound').style.width = pct.sound + '%';
+        document.getElementById('bar-visual').style.width = pct.visual + '%';
+        document.getElementById('bar-touch').style.width = pct.touch + '%';
+        document.getElementById('bar-env').style.width = pct.env + '%';
+        document.getElementById('val-sound').textContent = pct.sound + '%';
+        document.getElementById('val-visual').textContent = pct.visual + '%';
+        document.getElementById('val-touch').textContent = pct.touch + '%';
+        document.getElementById('val-env').textContent = pct.env + '%';
+      }, 100);
+
+      // Profile badges
+      const badges = [];
+      if (pct.sound >= 60) badges.push({ label: '🔊 Sound Sensitive', bg: 'rgba(108,99,255,0.1)', color: '#6c63ff' });
+      if (pct.visual >= 60) badges.push({ label: '👁️ Visual Sensitive', bg: 'rgba(255,126,179,0.1)', color: '#ff7eb3' });
+      if (pct.touch >= 60) badges.push({ label: '🤲 Touch Sensitive', bg: 'rgba(67,217,173,0.1)', color: '#2bb89a' });
+      if (pct.env >= 60) badges.push({ label: '🌿 Environment Sensitive', bg: 'rgba(255,209,102,0.2)', color: '#d4900a' });
+      if (badges.length === 0) badges.push({ label: '😌 Balanced Sensory Profile', bg: 'rgba(108,99,255,0.1)', color: '#6c63ff' });
+
+      document.getElementById('profile-badges').innerHTML = badges.map(b =>
+        `<span class="profile-badge" style="background:${b.bg};color:${b.color}">${b.label}</span>`
+      ).join('');
+
+      // Recommendations
+      const recs = [];
+      if (pct.sound >= 60) recs.push('🎵 <strong>Calming sounds:</strong> Rain, ocean waves, white noise playlists');
+      if (pct.visual >= 60) recs.push('🌊 <strong>Visual calm:</strong> Gentle animations, soft color videos, nature scenes');
+      if (pct.touch >= 60) recs.push('🫧 <strong>Sensory activities:</strong> Fidget tools, warm baths, cozy weighted blankets');
+      if (pct.env >= 60) recs.push('🧘 <strong>Breathing exercises:</strong> Box breathing, 4-7-8 technique, guided meditation');
+      if (recs.length === 0) recs.push('🌟 <strong>Great news!</strong> Your sensory profile is well-balanced. Explore our full content library!');
+
+      document.getElementById('recommendations').innerHTML = recs.map(r =>
+        `<p style="padding:12px 0;border-bottom:1px solid #f0f4ff;font-size:0.92rem;line-height:1.6;color:#2d2d3a">${r}</p>`
+      ).join('');
+
+      // Update content link with profile
+      document.getElementById('content-link').href = `content.html?profile=${JSON.stringify(pct)}`;
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>

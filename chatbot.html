@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"/>
+  <title>SenseEase — Support Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f0f4ff;
+      --primary: #6c63ff;
+      --primary-light: #a89cff;
+      --secondary: #ff7eb3;
+      --accent: #43d9ad;
+      --yellow: #ffd166;
+      --text: #2d2d3a;
+      --muted: #7b7b9a;
+      --shadow: 0 8px 32px rgba(108,99,255,0.10);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Quicksand',sans-serif; background:var(--bg); color:var(--text); height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 24px;
+      background:rgba(255,255,255,0.9);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(108,99,255,0.08);
+      flex-shrink:0;
+    }
+    .logo { font-family:'Nunito',sans-serif; font-size:1.4rem; font-weight:900; color:var(--primary); text-decoration:none; }
+    .logo span { color:var(--secondary); }
+    .back-btn { text-decoration:none; color:var(--muted); font-weight:600; font-size:0.9rem; transition:color 0.2s; }
+    .back-btn:hover { color:var(--primary); }
+
+    .chat-wrapper {
+      flex:1; display:flex; flex-direction:column;
+      max-width:720px; width:100%; margin:0 auto;
+      padding:16px 16px 0;
+      overflow:hidden;
+    }
+
+    .chat-header {
+      background:white; border-radius:20px 20px 0 0;
+      padding:16px 20px; border-bottom:1px solid rgba(108,99,255,0.08);
+      display:flex; align-items:center; gap:14px;
+      flex-shrink:0;
+    }
+    .bot-avatar {
+      width:44px; height:44px;
+      background:linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem;
+    }
+    .bot-info h3 { font-family:'Nunito',sans-serif; font-weight:800; font-size:1rem; }
+    .bot-status { font-size:0.78rem; color:var(--accent); font-weight:700; display:flex; align-items:center; gap:5px; }
+    .status-dot { width:6px; height:6px; background:var(--accent); border-radius:50%; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+    .emotion-bar {
+      background:white; padding:12px 20px;
+      border-bottom:1px solid rgba(108,99,255,0.06);
+      display:flex; align-items:center; gap:10px; overflow-x:auto;
+      flex-shrink:0;
+    }
+    .emotion-bar::-webkit-scrollbar { display:none; }
+    .emotion-label { font-size:0.78rem; font-weight:700; color:var(--muted); flex-shrink:0; }
+    .em-btn {
+      display:flex; align-items:center; gap:5px;
+      padding:6px 14px; border-radius:50px;
+      border:2px solid transparent;
+      background:var(--bg); cursor:pointer;
+      font-family:'Quicksand',sans-serif;
+      font-size:0.8rem; font-weight:700; color:var(--muted);
+      transition:all 0.2s; flex-shrink:0; white-space:nowrap;
+    }
+    .em-btn:hover { border-color:var(--primary-light); color:var(--primary); }
+    .em-btn .e { font-size:1rem; }
+
+    .messages {
+      flex:1; background:white; overflow-y:auto;
+      padding:20px; display:flex; flex-direction:column; gap:16px;
+    }
+    .messages::-webkit-scrollbar { width:4px; }
+    .messages::-webkit-scrollbar-thumb { background:var(--primary-light); border-radius:4px; }
+
+    .msg { display:flex; gap:10px; max-width:85%; animation:msgIn 0.3s ease-out; }
+    @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .msg.bot { align-self:flex-start; }
+    .msg.user { align-self:flex-end; flex-direction:row-reverse; }
+
+    .msg-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.9rem; flex-shrink:0;
+    }
+    .msg-bubble {
+      padding:12px 16px; border-radius:18px;
+      font-size:0.92rem; line-height:1.6; font-weight:500;
+    }
+    .msg.bot .msg-bubble {
+      background:var(--bg); color:var(--text);
+      border-bottom-left-radius:4px;
+    }
+    .msg.user .msg-bubble {
+      background:var(--primary); color:white;
+      border-bottom-right-radius:4px;
+    }
+    .msg-bubble .suggestion-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .sug-btn {
+      padding:7px 14px; border-radius:50px;
+      background:white; border:2px solid rgba(108,99,255,0.2);
+      color:var(--primary); font-family:'Quicksand',sans-serif;
+      font-size:0.8rem; font-weight:700; cursor:pointer;
+      transition:all 0.2s;
+    }
+    .sug-btn:hover { background:var(--primary); color:white; border-color:var(--primary); }
+
+    .typing { display:flex; align-items:center; gap:5px; padding:12px 16px; background:var(--bg); border-radius:18px; border-bottom-left-radius:4px; }
+    .typing span { width:7px; height:7px; background:var(--muted); border-radius:50%; animation:typing 1.2s infinite; }
+    .typing span:nth-child(2){animation-delay:0.2s}
+    .typing span:nth-child(3){animation-delay:0.4s}
+    @keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+    .input-area {
+      background:white; border-radius:0 0 20px 20px;
+      padding:14px 20px; display:flex; gap:12px;
+      border-top:1px solid rgba(108,99,255,0.08);
+      margin-bottom:12px;
+      flex-shrink:0;
+      position:sticky;
+      bottom:0;
+    }
+    .chat-input {
+      flex:1; padding:12px 18px; border-radius:50px;
+      border:2px solid rgba(108,99,255,0.15);
+      font-family:'Quicksand',sans-serif; font-size:0.92rem; font-weight:500;
+      background:var(--bg); color:var(--text);
+      outline:none; transition:border-color 0.2s;
+    }
+    .chat-input:focus { border-color:var(--primary); }
+    .send-btn {
+      width:44px; height:44px; border-radius:50%;
+      background:var(--primary); color:white; border:none;
+      cursor:pointer; font-size:1.1rem; transition:all 0.2s;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .send-btn:hover { background:#5548e0; transform:scale(1.05); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Sense<span>Ease</span></a>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+  </nav>
+
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <div class="bot-avatar">🤖</div>
+      <div class="bot-info">
+        <h3>SenseBot</h3>
+        <div class="bot-status"><span class="status-dot"></span> Always here for you</div>
+      </div>
+    </div>
+
+    <div class="emotion-bar">
+      <span class="emotion-label">Quick:</span>
+      <button class="em-btn" onclick="quickEmotion('happy')"><span class="e">😊</span>Happy</button>
+      <button class="em-btn" onclick="quickEmotion('sad')"><span class="e">😢</span>Sad</button>
+      <button class="em-btn" onclick="quickEmotion('angry')"><span class="e">😡</span>Angry</button>
+      <button class="em-btn" onclick="quickEmotion('scared')"><span class="e">😰</span>Scared</button>
+      <button class="em-btn" onclick="quickEmotion('anxious')"><span class="e">😟</span>Anxious</button>
+      <button class="em-btn" onclick="quickEmotion('overwhelmed')"><span class="e">🌊</span>Overwhelmed</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <input class="chat-input" id="chat-input" type="text"
+        placeholder="Type how you feel..."
+        onkeydown="if(event.key==='Enter') sendMsg()"/>
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById('chat-input');
+    input.addEventListener('focus', () => {
+      setTimeout(() => {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+      }, 300);
+    });
+
+    const responses = {
+      happy: {
+        msg: "That's wonderful! 😊 I'm so glad you're feeling happy today! Would you like to:",
+        suggestions: ['🎵 Listen to uplifting music', '🎬 Watch a fun video', '🌟 Share this feeling'],
+        links: ['content.html?mood=happy', 'content.html?mood=happy', null]
+      },
+      sad: {
+        msg: "I hear you. It's okay to feel sad sometimes. 💜 You're not alone. Let me help you feel a little better:",
+        suggestions: ['🎵 Calming music', '🌊 Watch ocean sounds', '🧘 Breathing exercise'],
+        links: ['content.html?mood=calm', 'content.html?mood=calm', 'content.html?mood=breathe']
+      },
+      angry: {
+        msg: "It's okay to feel angry. Let's help you release that feeling safely. 💪 Try one of these:",
+        suggestions: ['🌬️ Deep breathing', '🥁 Rhythm sounds', '🌿 Nature video'],
+        links: ['content.html?mood=breathe', 'content.html?mood=calm', 'content.html?mood=nature']
+      },
+      scared: {
+        msg: "You're safe here. 🤗 Feeling scared is hard, but I'm right here with you. Let's try:",
+        suggestions: ['🧘 Calming breathing', '🎵 Soft music', '🌟 Grounding exercise'],
+        links: ['content.html?mood=breathe', 'content.html?mood=calm', 'content.html?mood=calm']
+      },
+      anxious: {
+        msg: "I understand. Anxiety can feel overwhelming. Let's slow things down together. 💙 Try:",
+        suggestions: ['🌬️ Box breathing', '🎧 White noise', '🌊 Gentle waves video'],
+        links: ['content.html?mood=breathe', 'content.html?mood=calm', 'content.html?mood=calm']
+      },
+      overwhelmed: {
+        msg: "Hey, it's okay. Take a breath. You don't have to handle everything at once. 🌊 Let's try:",
+        suggestions: ['🔇 Quiet sounds', '🧘 5-minute calm', '🌿 Nature break'],
+        links: ['content.html?mood=calm', 'content.html?mood=breathe', 'content.html?mood=nature']
+      }
+    };
+
+    const keywords = {
+      happy: ['happy','great','good','wonderful','excited','joy','awesome'],
+      sad: ['sad','unhappy','cry','depressed','down','upset','miserable'],
+      angry: ['angry','mad','frustrated','furious','annoyed','rage'],
+      scared: ['scared','fear','afraid','frightened','terrified'],
+      anxious: ['anxious','anxiety','nervous','worry','worried','stress','stressed'],
+      overwhelmed: ['overwhelmed','too much','cant cope','exhausted','tired','overload']
+    };
+
+    function detectEmotion(text) {
+      const lower = text.toLowerCase();
+      for (const [emotion, words] of Object.entries(keywords)) {
+        if (words.some(w => lower.includes(w))) return emotion;
+      }
+      return null;
+    }
+
+    function addMsg(text, type, suggestions = null, links = null) {
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      let html = '';
+      if (type === 'bot') html = `<div class="msg-avatar">🤖</div>`;
+      let sugHtml = '';
+      if (suggestions) {
+        sugHtml = `<div class="suggestion-btns">${suggestions.map((s, i) =>
+          `<button class="sug-btn" onclick="window.location.href='${links[i] || 'content.html'}'">${s}</button>`
+        ).join('')}</div>`;
+      }
+      html += `<div class="msg-bubble">${text}${sugHtml}</div>`;
+      div.innerHTML = html;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function showTyping() {
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'msg bot'; div.id = 'typing-indicator';
+      div.innerHTML = `<div class="msg-avatar">🤖</div><div class="typing"><span></span><span></span><span></span></div>`;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function hideTyping() {
+      const t = document.getElementById('typing-indicator');
+      if (t) t.remove();
+    }
+
+    function botRespond(emotion) {
+      showTyping();
+      setTimeout(() => {
+        hideTyping();
+        const r = responses[emotion];
+        addMsg(r.msg, 'bot', r.suggestions, r.links);
+      }, 900);
+    }
+
+    function quickEmotion(emotion) {
+      const labels = { happy:'I feel happy 😊', sad:'I feel sad 😢', angry:'I feel angry 😡', scared:'I feel scared 😰', anxious:'I feel anxious 😟', overwhelmed:'I feel overwhelmed 🌊' };
+      addMsg(labels[emotion], 'user');
+      botRespond(emotion);
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      addMsg(text, 'user');
+      input.value = '';
+      const emotion = detectEmotion(text);
+      if (emotion) {
+        botRespond(emotion);
+      } else {
+        showTyping();
+        setTimeout(() => {
+          hideTyping();
+          addMsg("I'm here for you. 💜 Can you tell me a bit more about how you're feeling? Or tap one of the emotion buttons above.", 'bot');
+        }, 800);
+      }
+    }
+
+    window.onload = () => {
+      setTimeout(() => {
+        addMsg("Hi there! 👋 I'm SenseBot, your sensory support companion. How are you feeling today? You can type how you feel or tap an emotion button above.", 'bot');
+      }, 400);
+
+      const params = new URLSearchParams(window.location.search);
+      const emotion = params.get('emotion');
+      if (emotion && responses[emotion]) {
+        setTimeout(() => quickEmotion(emotion), 1200);
+      }
+    };
+  </script>
+</body>
+</html>
