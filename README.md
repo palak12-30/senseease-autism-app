@@ -117,10 +117,9 @@ Home Screen
 
 ## Screenshots
 
-<img width="269" height="479" alt="Screenshot 2026-05-22 143034" src="https://github.com/user-attachments/assets/c29156df-94df-46f0-8b3a-ed8b70bc3090" />
-<img width="354" height="639" alt="Screenshot 2026-05-22 143100" src="https://github.com/user-attachments/assets/dbdc4c11-76a4-4b62-8326-74e2ce5bab8a" />
-<img width="1080" height="2309" alt="image" src="https://github.com/user-attachments/assets/369cf5c7-8faf-4cb3-94e3-72dae3f084cf" />
-<img width="1080" height="2153" alt="image" src="https://github.com/user-attachments/assets/19ea1474-e960-485b-b5fa-39cf1077d605" />
+
+
+
 
 
 
@@ -128,7 +127,8 @@ Home Screen
 
 | Splash | Login | Home | Quiz |
 |--------|-------|------|------|
-| ![splash]() | ![login]() | ![home]() | ![quiz]() |
+| <img width="269" height="479" alt="Screenshot 2026-05-22 143034" src="https://github.com/user-attachments/assets/c29156df-94df-46f0-8b3a-ed8b70bc3090" /> |<img width="269" height="479" alt="Screenshot 2026-05-22 143100" src="https://github.com/user-attachments/assets/dbdc4c11-76a4-4b62-8326-74e2ce5bab8a" /> |<img width="269" height="479" alt="image" src="https://github.com/user-attachments/assets/369cf5c7-8faf-4cb3-94e3-72dae3f084cf" />|<img width="269" height="479" alt="image" src="https://github.com/user-attachments/assets/19ea1474-e960-485b-b5fa-39cf1077d605" />
+|
 
 ---
 
